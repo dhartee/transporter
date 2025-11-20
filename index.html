@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>DharTee Transporter App</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+<section id="splash-screen" class="fixed inset-0 bg-white flex flex-col items-center justify-center z-50">
+    <div class="text-center">
+      <div class="text-6xl mb-6 animate-bounce">🚚</div>
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-800 min-h-[40px] flex items-center justify-center gap-1">
+        <span id="typewriter-text"></span>
+        <span class="w-1 h-8 bg-blue-600 animate-pulse"></span> </h1>
+      <p class="text-slate-400 text-sm mt-4 animate-pulse">Connecting to secure server...</p>
+    </div>
+</section>
+
+  <section id="login-screen" class="hidden min-h-dvh flex items-center justify-center p-4">
+  <div class="w-full max-w-sm card">
+    <h1 id="login-title" class="text-2xl font-semibold text-center mb-6 text-gray-800">Transporter Login</h1>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm mb-1 font-medium text-gray-700">Username</label>
+          <input id="login-username" type="text" class="input" placeholder="Enter username" autocomplete="username" required>
+        </div>
+        <div>
+          <label class="block text-sm mb-1 font-medium text-gray-700">Password</label>
+          <input id="login-password" type="password" class="input" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <button class="btn-primary w-full !py-3">Login</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="app-shell" class="hidden min-h-dvh flex flex-col">
+    <header class="bg-white shadow-sm sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button id="btn-open-drawer" class="md:hidden p-2 rounded-lg hover:bg-slate-100" aria-label="Open menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+          </button>
+          <h1 class="text-lg md:text-xl font-semibold text-gray-800">Transport Services</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="current-user" class="text-sm text-slate-600 hidden sm:inline"></span>
+          <button id="btn-logout" class="btn-ghost">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="w-full px-2 md:px-4 py-4 grid md:grid-cols-[240px_1fr] gap-4 flex-grow">
+      <aside id="sidebar" class="bg-white rounded-2xl shadow md:sticky md:top-20 h-max p-2 md:p-3 hidden md:block">
+        <nav class="space-y-1">
+          <button data-nav="dashboard" class="nav-btn active">🏠 Dashboard</button>
+          <button data-nav="lr" class="nav-btn">📋 Lorry Receipt</button>
+          <button data-nav="trips" class="nav-btn">🚛 Trip Details</button>
+          <button data-nav="invoice" class="nav-btn">🧾 Invoice</button>
+          <button data-nav="masters" class="nav-btn">👥 Masters</button>
+          <button data-nav="expenses" class="nav-btn">💰 Expenses</button>
+          <button data-nav="fleet" class="nav-btn">🚛 Fleet Master</button>
+          <button data-nav="drivers" class="nav-btn">👨‍✈️ Driver Ledger</button>
+          <button data-nav="reports" class="nav-btn">📊 Reports</button>
+          <button data-nav="settings" class="nav-btn">⚙️ Settings</button>
+        </nav>
+      </aside>
+
+      <main id="content" class="space-y-4 min-w-0">
+        <div id="mobile-drawer" class="fixed inset-0 z-40 hidden">
+          <div class="absolute inset-0 bg-black/30" data-close></div>
+          <div class="absolute left-0 top-0 h-full w-72 bg-white shadow-xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-semibold">Menu</h2>
+              <button class="btn-ghost" data-close>✕</button>
+            </div>
+            <nav class="space-y-1">
+              <button data-nav="dashboard" class="nav-btn w-full text-left">🏠 Dashboard</button>
+              <button data-nav="lr" class="nav-btn w-full text-left">📋 Lorry Receipt</button>
+              <button data-nav="trips" class="nav-btn w-full text-left">🚛 Trip Details</button>
+              <button data-nav="invoice" class="nav-btn w-full text-left">🧾 Invoice</button>
+              <button data-nav="masters" class="nav-btn w-full text-left">👥 Masters</button>
+              <button data-nav="expenses" class="nav-btn w-full text-left">💰 Expenses</button>
+              <button data-nav="fleet" class="nav-btn w-full text-left">🚛 Fleet Master</button>
+              <button data-nav="drivers" class="nav-btn w-full text-left">👨‍✈️ Driver Ledger</button>
+              <button data-nav="reports" class="nav-btn w-full text-left">📊 Reports</button>
+              <button data-nav="settings" class="nav-btn w-full text-left">⚙️ Settings</button>
+            </nav>
+          </div>
+        </div>
+
+<section id="page-dashboard" class="card">
+  <div id="dashboard-alerts" class="hidden mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-800 flex flex-col gap-2 shadow-sm">
+    <div>
+      <h3 class="font-bold flex items-center gap-2">⚠️ Compliance Alert</h3>
+      <p class="text-sm mt-1"><span id="alert-count" class="font-bold">0</span> vehicle documents expiring!</p>
+    </div>
+    <button onclick="setNav('fleet')" class="btn-outline w-full bg-white border-red-200 text-red-700 py-2">Check Now</button>
+  </div>
+
+  <h2 class="card-title mb-4 text-xl">Dashboard Overview</h2>
+  
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="box bg-blue-50 border-blue-200 p-4 rounded-lg shadow-sm">
+      <div class="text-slate-500 text-sm font-medium uppercase">Total Receipts</div>
+      <div class="flex items-baseline gap-1 mt-2">
+        <span id="kpi-receipts" class="text-3xl font-bold text-blue-700">0</span><span class="text-sm text-blue-500">LRs</span>
+      </div>
+    </div>
+    <div class="box bg-green-50 border-green-200 p-4 rounded-lg shadow-sm">
+      <div class="text-slate-500 text-sm font-medium uppercase">Total Invoices</div>
+      <div class="flex items-baseline gap-1 mt-2">
+        <span id="kpi-invoices" class="text-3xl font-bold text-green-700">0</span><span class="text-sm text-green-500">Generated</span>
+      </div>
+    </div>
+    <div class="box bg-purple-50 border-purple-200 p-4 rounded-lg shadow-sm">
+      <div class="text-slate-500 text-sm font-medium uppercase">Active Parties</div>
+      <div class="flex items-baseline gap-1 mt-2">
+        <span id="kpi-parties" class="text-3xl font-bold text-purple-700">0</span><span class="text-sm text-purple-500">Clients</span>
+      </div>
+    </div>
+    <div class="box bg-orange-50 border-orange-200 p-4 rounded-lg shadow-sm">
+      <div class="text-slate-500 text-sm font-medium uppercase">Stations</div>
+      <div class="flex items-baseline gap-1 mt-2">
+        <span id="kpi-stations" class="text-3xl font-bold text-orange-700">0</span><span class="text-sm text-orange-500">Covered</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+        <section id="page-lr" class="card hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <h2 class="card-title m-0">Lorry Receipt Generator</h2>
+            <div class="flex flex-wrap gap-2 justify-start sm:justify-end">
+              <button id="lr-save" class="btn-primary">Save</button>
+              <button id="lr-edit" class="btn-outline">Edit</button>
+              <button id="lr-print" class="btn-ghost">Print</button>
+              <button id="lr-export" class="btn-ghost">Export PDF</button>
+              <button id="lr-whatsapp" class="btn-ghost">WhatsApp</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mt-4">
+            <div><label class="lbl">LR No</label><input id="lr-number" class="input" placeholder="Auto" readonly></div>
+            <div><label class="lbl">Date</label><input id="lr-date" type="date" class="input"></div>
+            <div><label class="lbl">Vehicle No</label><input id="lr-vehicle" class="input" placeholder="GJ00AA0000"></div>
+            <div><label class="lbl">Driver</label><input id="lr-driver" class="input" placeholder="Optional"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+            <div class="box">
+              <div class="box-title">Consignor</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="lbl">GST Number</label><input id="cgor-gst" class="input master-autofill" placeholder="Type GST No…"></div>
+                <div><label class="lbl">Name</label><input id="cgor-name" class="input master-autofill" placeholder="Type Name…"></div>
+                <div class="sm:col-span-2"><label class="lbl">Address</label><input id="cgor-address" class="input"></div>
+                <div><label class="lbl">Pincode</label><input id="cgor-pin" class="input" inputmode="numeric"></div>
+                <div><label class="lbl">Station</label><input id="cgor-station" class="input"></div>
+              </div>
+            </div>
+            <div class="box">
+              <div class="box-title">Consignee</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="lbl">GST Number</label><input id="cgee-gst" class="input master-autofill" placeholder="Type GST No…"></div>
+                <div><label class="lbl">Name</label><input id="cgee-name" class="input master-autofill" placeholder="Type Name…"></div>
+                <div class="sm:col-span-2"><label class="lbl">Address</label><input id="cgee-address" class="input"></div>
+                <div><label class="lbl">Pincode</label><input id="cgee-pin" class="input" inputmode="numeric"></div>
+                <div><label class="lbl">Station</label><input id="cgee-station" class="input"></div>
+              </div>
+            </div>
+          </div>
+
+         <div class="box mt-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2 gap-2">
+                <div class="box-title mb-0">Goods / Charges</div>
+                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2"> 
+                    <input type="checkbox" id="goods-tbb" class="h-4 w-4 rounded">
+                    <label for="goods-tbb" class="text-sm">Print "To Be Billed"</label>
+                </div>
+                <div class="flex items-center gap-2"> 
+                    <input type="checkbox" id="lr-hide-details" class="h-4 w-4 rounded">
+                    <label for="lr-hide-details" class="text-sm">Hide Wt/Freight</label>
+                </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-5">
+                    <label class="lbl">Description / Nature of Goods</label>
+                    <input id="goods-desc" class="input" placeholder="e.g. Plywood">
+                </div>
+                <div class="sm:col-span-7">
+                    <label class="lbl">Invoice Details</label>
+                    <input id="goods-details" class="input" placeholder="e.g. Inv No 123, 50 Boxes">
+                </div>
+                
+                <div class="sm:col-span-3">
+                    <label class="lbl">Charged Weight</label>
+                    <input id="goods-weight" class="input" inputmode="decimal" placeholder="0">
+                </div>
+                <div class="sm:col-span-3">
+                    <label class="lbl">Freight / Unit</label>
+                    <input id="goods-freight" class="input" inputmode="decimal" placeholder="0">
+                </div>
+                <div class="sm:col-span-4">
+                    <label class="lbl">Amount</label>
+                    <input id="goods-amount" class="input" inputmode="decimal" placeholder="0">
+                </div>
+                <div class="sm:col-span-2">
+                    <button id="goods-add" class="btn-ghost w-full border border-blue-300 text-blue-600 font-bold">Add +</button>
+                </div>
+            </div>
+
+            <div class="overflow-auto mt-3">
+                <table class="w-full text-sm border">
+                <thead class="bg-slate-50">
+                    <th class="th w-[40%] text-left">Description</th>
+                    <th class="th w-[15%] text-right">Weight</th>
+                    <th class="th w-[15%] text-right">Rate</th>
+                    <th class="th w-[20%] text-right">Amount</th>
+                    <th class="th w-[10%] text-center">Action</th>
+                </tr>
+                </thead>
+
+                <tbody id="goods-rows"></tbody>
+
+            <tfoot>
+                <tr>
+                    <td colspan="2" class="td text-right font-medium text-slate-500 pr-4">Freight Total</td>
+                    <td class="td"></td> <td class="td font-semibold text-right pr-2" id="goods-total">0.00</td>
+                    <td class="td"></td>
+                </tr>
+                
+                <tr>
+                    <td colspan="2" class="td text-right font-medium pt-2 pr-4">
+                    Other Expenses <span class="text-xs text-gray-400 font-normal">(TP/Labor)</span>
+                    </td>
+                    <td class="td pt-2">
+                    <input id="lr-other-desc" class="input text-xs py-1 w-full" placeholder="Remark">
+                    </td>
+                    <td class="td pt-2">
+                    <input id="lr-other-charges" class="input py-1 w-full text-right font-semibold" value="0.00" inputmode="decimal">
+                    </td>
+                    <td class="td"></td>
+                </tr>
+
+                <tr>
+                    <td colspan="2" class="td text-right font-medium pt-2 pr-4">Less: Advance</td>
+                    <td class="td"></td> <td class="td pt-2">
+                    <input id="lr-advance" class="input py-1 w-full text-right font-semibold text-red-600" value="0.00" inputmode="decimal">
+                    </td>
+                    <td class="td"></td>
+                </tr>
+
+                <tr class="bg-blue-50 border-t-2 border-blue-200">
+                    <td colspan="2" class="td text-right font-bold text-lg text-blue-900 pr-4">Grand Total To Pay</td>
+                    <td class="td"></td> <td class="w-full text-right bg-transparent border-0 focus:ring-0 p-0 font-bold text-lg text-blue-700 pr-2" id="lr-to-pay">0.00</td>
+                    <td class="td"></td>
+                </tr>
+                </tfoot>
+
+                </table>
+            </div>
+            </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+            <div class="box">
+              <div class="box-title">Insurance (Optional)</div>
+              <label class="lbl">Company</label><input id="ins-company" class="input" />
+              <label class="lbl mt-2">Policy No</label><input id="ins-policy" class="input" />
+              <label class="lbl mt-2">Amount</label><input id="ins-amount" class="input" inputmode="decimal" />
+              <label class="lbl mt-2">Policy Date</label><input id="ins-date" type="date" class="input" />
+            </div>
+            <div class="box md:col-span-2">
+              <div class="box-title">Terms & Notes</div>
+              <textarea id="lr-terms" rows="5" class="input" placeholder="Terms printed on LR"></textarea>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+            <div class="box">
+              <div class="box-title">GST Paid By</div>
+              <select id="lr-gst-by" class="input">
+                <option>Sender</option><option>Receiver</option><option>Transporter</option>
+              </select>
+            </div>
+            <div class="box md:col-span-2">
+              <div class="box-title">Bank Details</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="bank-name" class="input" placeholder="Bank" />
+                <input id="bank-ac" class="input" placeholder="A/C No" />
+                <input id="bank-ifsc" class="input" placeholder="IFSC" />
+              </div>
+            </div>
+          </div>
+          <div class="w-full overflow-x-auto mt-6"><div id="lr-print-area" class="print-a4"></div></div>
+        </section>
+
+      <section id="page-trips" class="card hidden">
+  <h2 class="card-title flex items-center gap-2">🚛 Trip Sheet (Up & Down)</h2>
+
+  <div class="box mb-4 bg-slate-50">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div>
+        <label class="lbl">Trip Date</label>
+        <input id="trip-date" type="date" class="input font-bold text-blue-900">
+      </div>
+      <div>
+        <label class="lbl">Vehicle No</label>
+        <input id="trip-vehicle" class="input uppercase font-bold text-blue-900" placeholder="GJ01AA...">
+      </div>
+      <div>
+        <label class="lbl">Driver Name</label>
+        <input id="trip-driver-name" class="input" placeholder="Driver Name">
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+    
+    <div class="box border-l-4 border-green-500 shadow-sm">
+      <div class="box-title text-green-700 border-b pb-2 mb-3">⬆️ UP TRIP (Going)</div>
+      
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div><label class="lbl">From</label><input id="up-from" class="input"></div>
+        <div><label class="lbl">To</label><input id="up-to" class="input"></div>
+      </div>
+
+      <div class="bg-green-50 p-3 rounded border border-green-200 mb-3">
+        <label class="lbl text-green-800 font-bold">FREIGHT / INCOME (Up)</label>
+        <input id="up-freight" type="number" class="input text-lg font-bold text-green-700" placeholder="0.00" oninput="calcTripTotals()">
+      </div>
+
+      <label class="lbl text-slate-400 mt-2">Up Expenses</label>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="lbl text-xs">Diesel</label><input id="up-ex-diesel" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+        <div><label class="lbl text-xs">Toll</label><input id="up-ex-toll" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+        <div><label class="lbl text-xs">Police</label><input id="up-ex-police" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+        <div><label class="lbl text-xs">Food</label><input id="up-ex-food" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+        <div><label class="lbl text-xs">Load</label><input id="up-ex-load" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+        <div><label class="lbl text-xs">Misc</label><input id="up-ex-misc" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+      </div>
+      <div class="flex justify-between pt-2 border-t mt-2">
+        <span class="text-sm font-medium">Total Up Exp:</span>
+        <span id="disp-up-total" class="font-bold text-red-600">0.00</span>
+      </div>
+    </div>
+
+    <div class="box border-l-4 border-orange-500 shadow-sm">
+      <div class="box-title text-orange-700 border-b pb-2 mb-3">⬇️ DOWN TRIP (Return)</div>
+
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div><label class="lbl">From</label><input id="dn-from" class="input"></div>
+        <div><label class="lbl">To</label><input id="dn-to" class="input"></div>
+      </div>
+
+      <div class="bg-orange-50 p-3 rounded border border-orange-200 mb-3">
+        <label class="lbl text-orange-800 font-bold">FREIGHT / INCOME (Down)</label>
+        <input id="dn-freight" type="number" class="input text-lg font-bold text-orange-700" placeholder="0.00" oninput="calcTripTotals()">
+      </div>
+      
+      <label class="lbl text-slate-400 mt-2">Down Expenses</label>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="lbl text-xs">Diesel</label><input id="dn-ex-diesel" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+        <div><label class="lbl text-xs">Toll</label><input id="dn-ex-toll" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+        <div><label class="lbl text-xs">Police</label><input id="dn-ex-police" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+        <div><label class="lbl text-xs">Food</label><input id="dn-ex-food" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+        <div><label class="lbl text-xs">Load</label><input id="dn-ex-load" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+        <div><label class="lbl text-xs">Misc</label><input id="dn-ex-misc" type="number" class="input bg-slate-50" oninput="calcTripTotals()"></div>
+      </div>
+
+      <div class="flex justify-between pt-2 border-t mt-2">
+        <span class="text-sm font-medium">Total Down Exp:</span>
+        <span id="disp-dn-total" class="font-bold text-red-600">0.00</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="box bg-blue-900 text-white p-4 rounded-lg shadow-lg mb-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+      <div><div class="text-xs text-blue-200 uppercase">Total Income</div><div id="summ-income" class="text-2xl font-bold">₹0</div></div>
+      <div><div class="text-xs text-blue-200 uppercase">Total Expense</div><div id="summ-expense" class="text-2xl font-bold text-red-300">₹0</div></div>
+      <div><div class="text-xs text-blue-200 uppercase">Net Profit</div><div id="summ-profit" class="text-2xl font-bold text-green-300">₹0</div></div>
+      <div class="flex items-center justify-center">
+        <button id="trip-save" class="bg-white text-blue-900 hover:bg-blue-50 font-bold py-2 px-6 rounded-full w-full shadow transition-transform active:scale-95">Save Trip Sheet</button>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="font-bold text-lg mb-2">Recent Trip Sheets</h3>
+  <div class="overflow-auto border rounded-lg bg-white shadow-sm">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-gray-100 border-b">
+        <tr>
+          <th class="th">Date</th>
+          <th class="th">Vehicle</th>
+          <th class="th">Route (Up / Dn)</th>
+          <th class="th text-right">Income</th>
+          <th class="th text-right">Exp</th>
+          <th class="th text-right">Saved</th>
+          <th class="th text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody id="trip-rows" class="divide-y"></tbody>
+    </table>
+  </div>
+</section>
+
+        <section id="page-invoice" class="card hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <h2 class="card-title m-0">Invoice Generator</h2>
+            <div class="flex flex-wrap gap-2 justify-start sm:justify-end">
+              <button id="inv-save" class="btn-primary">Save</button>
+              <button id="inv-edit" class="btn-outline">Edit</button>
+              <button id="inv-print" class="btn-ghost">Print</button>
+              <button id="inv-export" class="btn-ghost">Export PDF</button>
+              <button id="inv-whatsapp" class="btn-ghost">WhatsApp</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+            <div><label class="lbl">Invoice No</label><input id="inv-number" class="input" readonly placeholder="Auto"></div>
+            <div><label class="lbl">Invoice Date</label><input id="inv-date" type="date" class="input"></div>
+            <div><label class="lbl">Due Date</label><input id="inv-due" type="date" class="input"></div>
+            <div><label class="lbl">LR No (link)</label><select id="inv-lr-link" class="input"></select></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+            <div class="box">
+              <div class="box-title">Bill From (Consignor)</div><input id="inv-from" class="input" placeholder="Auto from LR" readonly>
+            </div>
+            <div class="box">
+              <div class="box-title">Bill To (Consignee)</div><input id="inv-to" class="input" placeholder="Auto from LR" readonly>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+            <div><label class="lbl">Amount</label><input id="inv-amount" class="input" inputmode="decimal"></div>
+            <div><label class="lbl">GST Amount</label><input id="inv-gst" class="input" inputmode="decimal"></div>
+            <div><label class="lbl">Total</label><input id="inv-total" class="input" readonly></div>
+          </div>
+          <div class="w-full overflow-x-auto mt-6"><div id="inv-print-area" class="print-a4"></div></div>
+        </section>
+
+        <section id="page-masters" class="card hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 class="card-title">Consignor & Consignee Masters</h2>
+            <div class="text-xs text-slate-500">Tip: Type GST/Name in LR fields to auto-populate.</div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+            <div class="box">
+              <div class="box-title">Add / Update Consignor</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="m-cgor-gst" class="input" placeholder="GST Number">
+                <input id="m-cgor-name" class="input" placeholder="Name">
+                <input id="m-cgor-address" class="input sm:col-span-2" placeholder="Address">
+                <input id="m-cgor-pin" class="input" placeholder="Pincode" inputmode="numeric">
+                <input id="m-cgor-station" class="input" placeholder="Station">
+              </div>
+              <div class="flex gap-2 mt-3"><button id="m-cgor-save" class="btn-primary">Save</button><button id="m-cgor-clear" class="btn-ghost">Clear</button></div>
+              <div class="mt-3"><input id="m-cgor-search" class="input" placeholder="Search consignor…"><div class="table-wrap mt-2"><table class="table" id="m-cgor-table"></table></div></div>
+            </div>
+            <div class="box">
+              <div class="box-title">Add / Update Consignee</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="m-cgee-gst" class="input" placeholder="GST Number">
+                <input id="m-cgee-name" class="input" placeholder="Name">
+                <input id="m-cgee-address" class="input sm:col-span-2" placeholder="Address">
+                <input id="m-cgee-pin" class="input" placeholder="Pincode" inputmode="numeric">
+                <input id="m-cgee-station" class="input" placeholder="Station">
+              </div>
+              <div class="flex gap-2 mt-3"><button id="m-cgee-save" class="btn-primary">Save</button><button id="m-cgee-clear" class="btn-ghost">Clear</button></div>
+              <div class="mt-3"><input id="m-cgee-search" class="input" placeholder="Search consignee…"><div class="table-wrap mt-2"><table class="table" id="m-cgee-table"></table></div></div>
+            </div>
+          </div>
+        </section>
+
+    <section id="page-expenses" class="card hidden">
+  <h2 class="card-title">Daily Expense / Cash Book</h2>
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+    <input id="exp-date" type="date" class="input">
+    <select id="exp-category" class="input">
+      <option value="Diesel">Diesel</option><option value="Driver Advance">Driver Advance / Bhatta</option><option value="Toll/Tax">Toll / RTO / Tax</option>
+      <option value="Repair">Vehicle Repair / Maintenance</option><option value="Office">Office Rent / Staff Salary</option><option value="Other">Other / Misc</option>
+    </select>
+    <input id="exp-amount" type="number" class="input" placeholder="Amount (₹)" inputmode="decimal">
+    <input id="exp-note" class="input" placeholder="Remarks (e.g., Vehicle No)">
+    <button id="btn-add-expense" class="btn-primary md:col-span-4">Add Entry</button>
+  </div>
+  <div class="overflow-auto border rounded-lg">
+    <table class="w-full text-sm border text-left">
+      <thead class="bg-slate-50"><tr><th class="th">Date</th><th class="th">Category</th><th class="th">Note</th><th class="th text-right">Amount</th><th class="th">Action</th></tr></thead>
+      <tbody id="expense-rows"></tbody>
+      <tfoot><tr><td colspan="3" class="td text-right font-bold bg-gray-50">Total Expenses</td><td class="td text-right font-bold bg-gray-50" id="exp-total">0.00</td><td></td></tr></tfoot>
+    </table>
+  </div>
+</section>
+
+<section id="page-fleet" class="card hidden">
+  <h2 class="card-title mb-4 flex items-center gap-2">🚛 Fleet Master & Compliance</h2>
+  
+  <div class="box mb-4 border-l-4 border-blue-600 shadow-sm">
+    <div class="box-title text-blue-800 mb-3">Add / Update Vehicle</div>
+    
+    <div class="mb-4">
+      <h4 class="text-xs font-bold text-slate-500 uppercase mb-2 border-b pb-1">Basic Info</h4>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div><label class="lbl">Vehicle No *</label><input id="fleet-no" class="input uppercase font-bold border-blue-300" placeholder="GJ01AA1234"></div>
+        <div><label class="lbl">Vehicle Type</label>
+           <select id="fleet-type" class="input">
+             <option value="Truck">Truck (Open)</option>
+             <option value="Trailer">Trailer / Container</option>
+             <option value="Tanker">Tanker</option>
+             <option value="LCV">LCV / Tempo</option>
+           </select>
+        </div>
+        <div><label class="lbl">Make / Model</label><input id="fleet-model" class="input" placeholder="e.g. Tata 1613"></div>
+        <div><label class="lbl">Driver Name</label><input id="fleet-driver" class="input" placeholder="Driver Name"></div>
+        <div><label class="lbl">Driver Phone</label><input id="fleet-phone" class="input" placeholder="Phone No"></div>
+        <div><label class="lbl">Chassis No</label><input id="fleet-chassis" class="input uppercase" placeholder="Last 6 digits"></div>
+        <div><label class="lbl">Engine No</label><input id="fleet-engine" class="input uppercase" placeholder="Last 6 digits"></div>
+      </div>
+    </div>
+
+    <div>
+      <h4 class="text-xs font-bold text-slate-500 uppercase mb-2 border-b pb-1">Compliance / Expiry Dates</h4>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div><label class="lbl text-xs">Insurance</label><input id="fleet-ins" type="date" class="input text-sm"></div>
+        <div><label class="lbl text-xs">Fitness</label><input id="fleet-fit" type="date" class="input text-sm"></div>
+        <div><label class="lbl text-xs">Road Tax</label><input id="fleet-tax" type="date" class="input text-sm"></div>
+        <div><label class="lbl text-xs">PUC</label><input id="fleet-puc" type="date" class="input text-sm"></div>
+        <div><label class="lbl text-xs">State Permit</label><input id="fleet-permit" type="date" class="input text-sm"></div>
+        <div><label class="lbl text-xs">National Permit</label><input id="fleet-np" type="date" class="input text-sm"></div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-4 justify-end">
+        <button id="btn-clear-fleet" class="btn-ghost text-slate-500">Clear</button>
+        <button id="btn-save-fleet" class="btn-primary px-6">Save Vehicle</button>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center mb-2">
+     <input id="fleet-search" class="input max-w-xs" placeholder="Search Vehicle...">
+     <div class="text-xs text-slate-500">Total: <span id="fleet-count" class="font-bold">0</span></div>
+  </div>
+  
+  <div class="overflow-auto border rounded-lg bg-white shadow-sm h-[400px]">
+    <table class="w-full text-sm text-left">
+      <thead class="bg-slate-100 border-b sticky top-0 z-10">
+        <tr>
+          <th class="th">Vehicle No</th>
+          <th class="th">Type / Model</th>
+          <th class="th">Driver</th>
+          <th class="th">Compliance Status</th>
+          <th class="th text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody id="fleet-rows" class="divide-y"></tbody>
+    </table>
+  </div>
+</section>
+
+    <section id="page-drivers" class="card hidden">
+        <h2 class="card-title">Driver Account (Khata)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div class="md:col-span-1 space-y-4">
+            <div><label class="lbl">Select Driver</label><div class="flex gap-2"><input id="drv-select-input" list="drv-list" class="input" placeholder="Type Name..."><datalist id="drv-list"></datalist><button id="btn-load-ledger" class="btn-primary px-4">GO</button></div></div>
+            <div class="p-4 bg-slate-50 rounded border text-center shadow-sm"><div class="text-xs text-slate-500 uppercase tracking-wider">Current Balance</div><div id="drv-balance-display" class="text-3xl font-bold text-slate-800 my-1">₹0</div><div id="drv-balance-status" class="text-xs font-medium text-slate-500">(Select a driver)</div></div>
+          </div>
+          <div class="md:col-span-2 box border-l-4 border-green-500">
+            <div class="box-title">Add Transaction</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="lbl">Date</label><input id="drv-tx-date" type="date" class="input"></div>
+              <div><label class="lbl">Type</label><select id="drv-tx-type" class="input"><option value="Debit">Debit (Advance Given)</option><option value="Credit">Credit (Salary/Trip Work)</option></select></div>
+              <div class="sm:col-span-2"><label class="lbl">Amount (₹)</label><input id="drv-tx-amount" type="number" class="input text-lg font-semibold" placeholder="0.00"></div>
+              <div class="sm:col-span-2"><label class="lbl">Remark / Note</label><input id="drv-tx-remark" class="input" placeholder="e.g. Trip Advance, Diesel, Salary"></div>
+            </div>
+            <div class="mt-4 text-right"><button id="btn-save-tx" class="btn-primary w-full sm:w-auto">Add Entry</button></div>
+          </div>
+        </div>
+        <div class="overflow-auto border rounded-lg">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 border-b"><tr><th class="th whitespace-nowrap">Date</th><th class="th min-w-[150px]">Particulars</th><th class="th text-right text-red-600">Debit</th><th class="th text-right text-green-600">Credit</th><th class="th text-right">Action</th></tr></thead>
+            <tbody id="drv-ledger-rows" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+        <section id="page-reports" class="card hidden">
+          <h2 class="card-title mb-4 flex items-center gap-2">📊 Reports Center</h2>
+
+          <div class="box mb-6 border-l-4 border-blue-500">
+            <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+                <div class="box-title mb-0 text-blue-800">📋 Lorry Receipts</div>
+                <button onclick="exportReportToExcel('lr')" class="btn-outline text-xs py-1 border-green-600 text-green-700 hover:bg-green-50">
+                    📥 Export Excel
+                </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-3">
+                <input id="r-lr-search" class="input text-sm" placeholder="Search Party / LR No...">
+                <input id="r-lr-from" class="input text-sm" type="date">
+                <input id="r-lr-to" class="input text-sm" type="date">
+                <div class="flex items-center justify-end font-bold text-sm text-slate-600">
+                    Total: ₹<span id="r-lr-total">0.00</span>
+                </div>
+            </div>
+            <div class="table-wrap h-64 bg-white border rounded">
+                <table class="table text-sm" id="r-lr-table"></table>
+            </div>
+          </div>
+
+          <div class="box mb-6 border-l-4 border-indigo-500">
+            <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+                <div class="box-title mb-0 text-indigo-800">🧾 Invoices</div>
+                <button onclick="exportReportToExcel('inv')" class="btn-outline text-xs py-1 border-green-600 text-green-700 hover:bg-green-50">
+                    📥 Export Excel
+                </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-3">
+                <input id="r-inv-search" class="input text-sm" placeholder="Search Party / Inv No...">
+                <input id="r-inv-from" class="input text-sm" type="date">
+                <input id="r-inv-to" class="input text-sm" type="date">
+                <div class="flex items-center justify-end font-bold text-sm text-slate-600">
+                    Total: ₹<span id="r-inv-total">0.00</span>
+                </div>
+            </div>
+            <div class="table-wrap h-64 bg-white border rounded">
+                <table class="table text-sm" id="r-inv-table"></table>
+            </div>
+          </div>
+
+          <div class="box mb-6 border-l-4 border-orange-500">
+            <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+                <div class="box-title mb-0 text-orange-800">🚛 Trip Sheets</div>
+                <button onclick="exportReportToExcel('trips')" class="btn-outline text-xs py-1 border-green-600 text-green-700 hover:bg-green-50">
+                    📥 Export Excel
+                </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-3">
+                <input id="r-trip-search" class="input text-sm" placeholder="Search Vehicle / Route...">
+                <input id="r-trip-from" class="input text-sm" type="date">
+                <input id="r-trip-to" class="input text-sm" type="date">
+                <div class="flex flex-col items-end text-xs font-bold">
+                    <span class="text-green-600">Inc: ₹<span id="r-trip-inc">0</span></span>
+                    <span class="text-red-600">Exp: ₹<span id="r-trip-exp">0</span></span>
+                    <span class="text-blue-700">Net: ₹<span id="r-trip-profit">0</span></span>
+                </div>
+            </div>
+            <div class="table-wrap h-64 bg-white border rounded">
+                <table class="table text-sm" id="r-trip-table"></table>
+            </div>
+          </div>
+
+          <div class="box mb-6 border-l-4 border-red-500">
+            <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+                <div class="box-title mb-0 text-red-800">💰 Daily Expenses / Cash Book</div>
+                <button onclick="exportReportToExcel('exp')" class="btn-outline text-xs py-1 border-green-600 text-green-700 hover:bg-green-50">
+                    📥 Export Excel
+                </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-3">
+                <input id="r-exp-search" class="input text-sm" placeholder="Search Category / Note...">
+                <input id="r-exp-from" class="input text-sm" type="date">
+                <input id="r-exp-to" class="input text-sm" type="date">
+                <div class="flex items-center justify-end font-bold text-sm text-slate-600">
+                    Total: ₹<span id="r-exp-total">0.00</span>
+                </div>
+            </div>
+            <div class="table-wrap h-64 bg-white border rounded">
+                <table class="table text-sm" id="r-exp-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-settings" class="card hidden">
+          <h2 class="card-title mb-4 text-lg">Settings</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="box p-3 border rounded-lg">
+              <div class="box-title text-blue-600 mb-2 text-sm">🏢 Company Details</div>
+              <div class="space-y-2">
+                <div><label class="lbl text-xs">Company Name</label><input id="cmp-name" class="input font-bold text-sm"></div>
+                <div class="grid grid-cols-2 gap-2"><div><label class="lbl text-xs">Mobile</label><input id="cmp-contact" class="input text-sm"></div><div><label class="lbl text-xs">Email</label><input id="cmp-email" class="input text-sm"></div></div>
+                <div><label class="lbl text-xs">Address</label><textarea id="cmp-address" class="input h-16 text-sm"></textarea></div>
+              </div>
+            </div>
+            <div class="box p-3 border rounded-lg">
+              <div class="box-title text-blue-600 mb-2 text-sm">📍 Tax & Bank Details</div>
+              <div class="space-y-2">
+                <div class="grid grid-cols-2 gap-2"><div><label class="lbl text-xs">GSTIN</label><input id="cmp-gst" class="input uppercase font-mono text-sm"></div><div><label class="lbl text-xs">PAN</label><input id="cmp-pan" class="input uppercase font-mono text-sm"></div></div>
+                <div><label class="lbl text-xs">Bank Name</label><input id="cmp-bank" class="input text-sm"></div>
+                <div class="grid grid-cols-2 gap-2"><div><label class="lbl text-xs">A/C No</label><input id="cmp-ac" class="input text-sm"></div><div><label class="lbl text-xs">IFSC Code</label><input id="cmp-ifsc" class="input uppercase text-sm"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 text-right border-t pt-3 flex justify-end gap-2"><button id="cmp-clear" class="btn-ghost">Clear</button><button id="cmp-save" class="btn-primary w-full sm:w-auto">Save Profile</button></div>
+       
+          <div class="box p-3 border rounded-lg border-orange-400 bg-orange-50 mt-4">
+            <div class="box-title text-orange-700 mb-2 text-sm">🛡️ Backup & Restore</div>
+            <p class="text-xs text-slate-600 mb-3">
+              अपनी सभी LRs, Parties, और Settings का एक JSON बैकअप फ़ाइल डाउनलोड करें।
+              "Import" बटन उस फ़ाइल से डेटा को वापस जोड़ेगा (पुराना डेटा डिलीट नहीं होगा)।
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button id="btn-backup-all" class="btn-primary w-full sm:w-auto">
+                Download Full Backup
+              </button>
+              
+              <label class="btn-outline w-full sm:w-auto cursor-pointer">
+                Import / Restore Backup
+                <input type="file" id="file-restore-input" class="hidden" accept=".json,application/json">
+              </label>
+            </div>
+          </div>
+        </section>
+
+      </main>
+     <footer class="text-center text-xs text-slate-800 py-6 font-medium">© <span id="year"></span> DharTee 8264604505</footer>
+    </div>
+  </section>
+  <div id="toast-container"></div>
+
+ <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC9t0cblotC6rYShQtCMuYrz7tTfKiig78",
+      authDomain: "transporterapp-7a769.firebaseapp.com",
+      projectId: "transporterapp-7a769",
+      storageBucket: "transporterapp-7a769.firebasestorage.app",
+      messagingSenderId: "31216416485",
+      appId: "1:31216416485:web:83ca8a4b2fceb5981e060c",
+      measurementId: "G-PV7J5B0DMJ"
+    };
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+ <script>
+  firebase.initializeApp(firebaseConfig);
+
+  // auth और db को ग्लोबल बनाएँ ताकि app.js और backup.js इन्हें इस्तेमाल कर सकें
+  window.auth = firebase.auth();
+  window.db = firebase.firestore();
+</script>
+ <script>
+    window.APP_CLIENT_ID = null; 
+    function typeWriter(text, elementId, speed = 50) {
+      const el = document.getElementById(elementId);
+      if (!el) return; el.textContent = ''; 
+      let i = 0;
+      function type() { if (i < text.length) { el.textContent += text.charAt(i); i++; setTimeout(type, speed); } }
+      type();
+    }
+    async function loadBranding() {
+      const loginTitle = document.getElementById('login-title');
+      const typeTarget = 'typewriter-text'; 
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const clientId = params.get('client') ? params.get('client').trim() : null;
+        if (!clientId) { typeWriter("Welcome to Transporter App", typeTarget); throw new Error('No client ID in URL.'); }
+        window.APP_CLIENT_ID = clientId;
+        const doc = await firebase.firestore().collection('publicClients').doc(clientId).get();
+        let companyName = clientId;
+        if (doc.exists) { companyName = doc.data().companyName || clientId; }
+        typeWriter(`Welcome to ${companyName}`, typeTarget, 40); 
+        if(loginTitle) loginTitle.textContent = `${companyName} Login`;
+      } catch (e) {
+        console.warn('Branding loading issue:', e.message);
+        if(window.APP_CLIENT_ID) { typeWriter(`Welcome to ${window.APP_CLIENT_ID}`, typeTarget); if(loginTitle) loginTitle.textContent = `${window.APP_CLIENT_ID} Login`; } 
+        else { typeWriter("Welcome to Transporter App", typeTarget); }
+      }
+    }
+    loadBranding();
+  </script>
+  <script src="app.js"></script>
+  <script src="backup.js"></script>
+  <script src="gst.js"></script>
+</body>
+</html>
